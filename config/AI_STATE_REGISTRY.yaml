@@ -13,12 +13,11 @@ project:
 
 
 build_progress:
-
-  total_tasks: 0
-  completed_tasks: 0
+  total_tasks: 34
+  completed_tasks: 5
   running_tasks: 0
   failed_tasks: 0
-  completion_percentage: 0
+  completion_percentage: 14.7
 
 
 task_registry:
@@ -80,7 +79,14 @@ task_locks:
     Lock registry preventing multiple AIs from executing
     the same task simultaneously.
 
-  locks: []
+  locks: [
+    task_locks:
+      FND-001: null
+      FND-002: null
+      FND-003: null
+      FND-004: null
+      FND-005: null
+  ]
 
 
 
@@ -89,7 +95,19 @@ execution_history:
   description: >
     Log of all task executions
 
-  records: []
+  records: [
+    execution_history:
+    - task_id: FND-001
+        status: completed
+    - task_id: FND-002
+        status: completed
+    - task_id: FND-003
+        status: completed 
+    - task_id: FND-004
+        status: completed 
+    - task_id: FND-005
+        status: completed       
+  ]
 
 
 
