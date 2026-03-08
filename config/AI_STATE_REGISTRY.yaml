@@ -1,0 +1,156 @@
+version: "1.0"
+
+description: >
+  Central registry tracking the state of all tasks in the
+  AI Autonomous Build System. This file allows multiple AI
+  builders to coordinate safely.
+
+project:
+
+  name: ai_second_brain
+  created_at: null
+  last_updated: null
+
+
+build_progress:
+
+  total_tasks: 0
+  completed_tasks: 0
+  running_tasks: 0
+  failed_tasks: 0
+  completion_percentage: 0
+
+
+task_registry:
+
+  # Example task entry
+  example_task:
+
+    task_id: EXAMPLE-001
+
+    status: pending
+
+    phase: foundation
+
+    assigned_agent: null
+
+    locked: false
+
+    dependencies: []
+
+    started_at: null
+    completed_at: null
+
+    execution_attempts: 0
+
+    last_error: null
+
+    outputs: []
+
+
+
+task_states:
+
+  pending:
+    description: Task is waiting for dependencies
+
+  ready:
+    description: Task dependencies satisfied and ready to run
+
+  locked:
+    description: Task claimed by an AI builder
+
+  executing:
+    description: Task currently being executed
+
+  verifying:
+    description: Code verification in progress
+
+  completed:
+    description: Task finished successfully
+
+  failed:
+    description: Task execution failed
+
+
+
+task_locks:
+
+  description: >
+    Lock registry preventing multiple AIs from executing
+    the same task simultaneously.
+
+  locks: []
+
+
+
+execution_history:
+
+  description: >
+    Log of all task executions
+
+  records: []
+
+
+
+agent_registry:
+
+  description: >
+    Tracks AI builders participating in the system
+
+  agents: []
+
+
+
+system_metrics:
+
+  tasks_completed_today: 0
+
+  average_task_duration: null
+
+  failed_tasks_today: 0
+
+  total_execution_time: 0
+
+
+
+autonomous_build_loop:
+
+  stages:
+
+    - planning_agent
+    - task_generator
+    - code_builder
+    - test_generator
+    - code_verifier
+    - commit_agent
+
+
+
+safety_rules:
+
+  max_execution_attempts: 3
+
+  lock_timeout_minutes: 30
+
+  verification_required: true
+
+  tests_required: true
+
+
+
+observability:
+
+  logging_enabled: true
+
+  execution_logs:
+
+    path: logs/ai_build/
+
+  metrics:
+
+    path: logs/metrics/
+
+  error_logs:
+
+    path: logs/errors/

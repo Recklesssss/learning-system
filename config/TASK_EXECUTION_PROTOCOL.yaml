@@ -1,0 +1,182 @@
+task_execution_protocol:
+
+  version: 1.0
+  authority: true
+
+  description: >
+    Defines the deterministic execution protocol used by AI agents
+    to safely execute development tasks without collisions or
+    architectural drift.
+
+execution_roles:
+
+  - PlanningAgent
+  - TaskGenerator
+  - CodeBuilder
+  - TestGenerator
+  - CodeVerifier
+  - CommitAgent
+
+task_lifecycle:
+
+  stages:
+
+    - pending
+    - locked
+    - executing
+    - verifying
+    - completed
+    - failed
+
+task_locking:
+
+  description: >
+    Prevent multiple AI agents from executing the same task.
+
+  lock_mechanism:
+
+    lock_file: task_locks/{task_id}.lock
+
+    lock_contents:
+      agent_id: string
+      timestamp: iso8601
+
+  rules:
+
+    - before executing a task, agent must check if lock exists
+    - if lock exists, task cannot be executed
+    - agent must create lock before execution
+    - lock removed only after completion or failure
+
+execution_steps:
+
+  step_1:
+
+    name: Task Selection
+
+    agent: PlanningAgent
+
+    behavior:
+      - read AI_BUILD_GRAPH.yaml
+      - read AI_STATE_REGISTRY.yaml
+      - select tasks with satisfied dependencies
+
+  step_2:
+
+    name: Task Lock
+
+    agent: CodeBuilder
+
+    behavior:
+      - create task lock
+      - update AI_STATE_REGISTRY active_tasks
+
+  step_3:
+
+    name: Code Generation
+
+    agent: CodeBuilder
+
+    behavior:
+      - read deterministic task YAML
+      - generate code in specified output_files
+      - follow interface_contracts exactly
+
+  step_4:
+
+    name: Test Generation
+
+    agent: TestGenerator
+
+    behavior:
+      - generate tests defined in testing_rules
+
+  step_5:
+
+    name: Code Verification
+
+    agent: CodeVerifier
+
+    verification_checks:
+
+      - syntax_validation
+      - schema_compliance
+      - interface_contract_validation
+      - test_execution
+
+  step_6:
+
+    name: Commit Code
+
+    agent: CommitAgent
+
+    behavior:
+      - commit files
+      - update AI_STATE_REGISTRY
+
+completion_rules:
+
+  when_task_completed:
+
+    actions:
+
+      - remove task lock
+      - add task to completed_tasks
+      - remove task from active_tasks
+      - update execution_history
+
+failure_handling:
+
+  when_task_fails:
+
+    actions:
+
+      - remove task lock
+      - mark task as failed
+      - record error message
+
+state_registry_updates:
+
+  file: AI_STATE_REGISTRY.yaml
+
+  fields:
+
+    completed_tasks:
+      type: list
+
+    active_tasks:
+      type: list
+
+    failed_tasks:
+      type: list
+
+    execution_history:
+      type: list
+
+collision_prevention:
+
+  rules:
+
+    - tasks modifying same file cannot run simultaneously
+    - agents must check output_files before execution
+    - file-level locking required
+
+continuation_protocol:
+
+  when_context_limit_reached:
+
+    output_format:
+
+      status: READY_FOR_CONTINUATION
+
+      completed_tasks:
+        type: list
+
+      active_tasks:
+        type: list
+
+      next_tasks:
+        type: list
+
+      message: >
+        Next AI must resume execution starting with next_tasks.

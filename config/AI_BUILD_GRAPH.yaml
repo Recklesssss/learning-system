@@ -1,0 +1,345 @@
+version: "1.0"
+
+description: >
+  Defines the deterministic task dependency graph used by the
+  AI Autonomous Build Loop. Tasks can only execute once all
+  dependencies are completed in AI_STATE_REGISTRY.yaml.
+
+build_phases:
+
+  phase_1_foundation:
+
+    description: Core infrastructure and configuration
+
+    tasks:
+
+      - id: FND-001
+        name: Project Directory Structure
+        path: system
+        dependencies: []
+
+      - id: FND-002
+        name: Environment Configuration
+        path: config
+        dependencies:
+          - FND-001
+
+      - id: FND-003
+        name: Logging and Observability System
+        path: core/logging
+        dependencies:
+          - FND-002
+
+      - id: FND-004
+        name: Schema Registry Loader
+        path: core/schema_loader
+        dependencies:
+          - FND-002
+
+      - id: FND-005
+        name: Prompt Library Loader
+        path: core/prompt_loader
+        dependencies:
+          - FND-002
+
+
+
+  phase_2_database_layer:
+
+    description: Knowledge graph database infrastructure
+
+    tasks:
+
+      - id: DB-001
+        name: Neo4j Client Connection
+        path: database/neo4j_client.py
+        dependencies:
+          - FND-003
+          - FND-004
+
+      - id: DB-002
+        name: Graph Schema Initialization
+        path: database/graph_schema.py
+        dependencies:
+          - DB-001
+
+      - id: DB-003
+        name: Knowledge Graph CRUD Service
+        path: core/knowledge_graph.py
+        dependencies:
+          - DB-001
+          - DB-002
+
+      - id: DB-004
+        name: Graph Query Utilities
+        path: core/graph_queries.py
+        dependencies:
+          - DB-003
+
+
+
+  phase_3_memory_layer:
+
+    description: Persistent AI memory system
+
+    tasks:
+
+      - id: MEM-001
+        name: Memory Storage Service
+        path: core/memory_system.py
+        dependencies:
+          - DB-003
+
+      - id: MEM-002
+        name: User Profile Memory
+        path: core/user_profile.py
+        dependencies:
+          - MEM-001
+
+      - id: MEM-003
+        name: Interaction History Tracker
+        path: core/interaction_history.py
+        dependencies:
+          - MEM-001
+
+
+
+  phase_4_ai_services:
+
+    description: LLM service integrations
+
+    tasks:
+
+      - id: AI-001
+        name: Gemini Service Wrapper
+        path: services/gemini_service.py
+        dependencies:
+          - FND-005
+
+      - id: AI-002
+        name: NotebookLM Service Wrapper
+        path: services/notebooklm_service.py
+        dependencies:
+          - AI-001
+
+
+
+  phase_5_agent_framework:
+
+    description: Base agent architecture
+
+    tasks:
+
+      - id: AG-001
+        name: Base Agent Interface
+        path: agents/base_agent.py
+        dependencies:
+          - AI-001
+          - MEM-001
+
+      - id: AG-002
+        name: Agent Registry
+        path: agents/agent_registry.py
+        dependencies:
+          - AG-001
+
+      - id: AG-003
+        name: Agent Execution Manager
+        path: agents/agent_executor.py
+        dependencies:
+          - AG-002
+
+
+
+  phase_6_core_agents:
+
+    description: Core intelligence agents
+
+    tasks:
+
+      - id: AG-101
+        name: Research Agent
+        path: agents/research_agent.py
+        dependencies:
+          - AG-003
+          - DB-003
+
+      - id: AG-102
+        name: Learning Agent
+        path: agents/learning_agent.py
+        dependencies:
+          - AG-003
+          - MEM-002
+
+      - id: AG-103
+        name: Question Generator
+        path: agents/question_generator.py
+        dependencies:
+          - AG-003
+
+      - id: AG-104
+        name: Idea Synthesizer
+        path: agents/idea_synthesizer.py
+        dependencies:
+          - AG-003
+          - DB-004
+
+      - id: AG-105
+        name: Curriculum Builder
+        path: agents/curriculum_builder.py
+        dependencies:
+          - AG-003
+          - DB-003
+
+      - id: AG-106
+        name: Thinking Engine
+        path: agents/thinking_engine.py
+        dependencies:
+          - AG-003
+          - DB-004
+
+
+
+  phase_7_orchestration:
+
+    description: Agent coordination
+
+    tasks:
+
+      - id: ORC-001
+        name: Planning Engine
+        path: agents/planning_engine.py
+        dependencies:
+          - AG-101
+          - AG-102
+          - AG-103
+          - AG-104
+          - AG-105
+          - AG-106
+
+      - id: ORC-002
+        name: Agent Workflow Orchestrator
+        path: agents/workflow_orchestrator.py
+        dependencies:
+          - ORC-001
+
+      - id: ORC-003
+        name: Autonomous Agent Scheduler
+        path: agents/scheduler.py
+        dependencies:
+          - ORC-002
+
+
+
+  phase_8_api_layer:
+
+    description: Backend API
+
+    tasks:
+
+      - id: API-001
+        name: FastAPI Application Setup
+        path: backend/main.py
+        dependencies:
+          - ORC-001
+
+      - id: API-002
+        name: Domain API Routes
+        path: api/domain_routes.py
+        dependencies:
+          - API-001
+          - AG-101
+
+      - id: API-003
+        name: Learning API Routes
+        path: api/learning_routes.py
+        dependencies:
+          - API-001
+          - AG-102
+          - AG-105
+
+      - id: API-004
+        name: Research API Routes
+        path: api/research_routes.py
+        dependencies:
+          - API-001
+          - AG-101
+
+
+
+  phase_9_frontend:
+
+    description: React user interface
+
+    tasks:
+
+      - id: FE-001
+        name: React Project Initialization
+        path: frontend/react_app
+        dependencies:
+          - API-001
+
+      - id: FE-002
+        name: Graph Explorer UI
+        path: frontend/components/GraphExplorer.jsx
+        dependencies:
+          - FE-001
+          - API-002
+
+      - id: FE-003
+        name: Learning Dashboard
+        path: frontend/components/LearningDashboard.jsx
+        dependencies:
+          - FE-001
+          - API-003
+
+      - id: FE-004
+        name: Insight Feed
+        path: frontend/components/InsightFeed.jsx
+        dependencies:
+          - FE-001
+          - API-004
+
+      - id: FE-005
+        name: API Client Layer
+        path: frontend/services/apiClient.js
+        dependencies:
+          - FE-001
+
+
+
+  phase_10_autonomous_build_system:
+
+    description: Self-building AI infrastructure
+
+    tasks:
+
+      - id: AUT-001
+        name: Task Generator Agent
+        path: build_system/task_generator.py
+        dependencies:
+          - ORC-001
+
+      - id: AUT-002
+        name: Code Builder Agent
+        path: build_system/code_builder.py
+        dependencies:
+          - AUT-001
+
+      - id: AUT-003
+        name: Test Generator Agent
+        path: build_system/test_generator.py
+        dependencies:
+          - AUT-002
+
+      - id: AUT-004
+        name: Code Verification Agent
+        path: build_system/code_verifier.py
+        dependencies:
+          - AUT-003
+
+      - id: AUT-005
+        name: Commit Agent
+        path: build_system/commit_agent.py
+        dependencies:
+          - AUT-004

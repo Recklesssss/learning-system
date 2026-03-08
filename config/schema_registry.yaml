@@ -1,0 +1,129 @@
+schema_registry:
+  version: 1.0
+  authority: true
+  description: >
+    Global schema authority for the AI Second Brain Platform.
+    All AI agents and services must follow these schemas exactly.
+    No new schema types may be introduced without updating this registry.
+
+graph_schema:
+
+  node_labels:
+    Domain:
+      description: High-level subject area
+      required_fields:
+        - id
+        - name
+        - created_at
+
+    Concept:
+      description: Knowledge concept node
+      required_fields:
+        - id
+        - name
+        - domain
+        - created_at
+
+    Idea:
+      description: Generated cross-domain idea
+      required_fields:
+        - id
+        - name
+        - created_at
+
+    Resource:
+      description: External reference material
+      required_fields:
+        - id
+        - url
+        - title
+        - created_at
+
+    Question:
+      description: Learning or research question
+      required_fields:
+        - id
+        - text
+        - created_at
+
+    Insight:
+      description: Generated system insight
+      required_fields:
+        - id
+        - text
+        - created_at
+
+  relationship_types:
+    - belongs_to
+    - related_to
+    - depends_on
+    - explains
+    - inspired_by
+
+  constraints:
+    enforce_unique_node_ids: true
+    enforce_valid_relationship_types: true
+    prevent_duplicate_concepts: true
+
+api_schema:
+
+  success_response:
+    type: object
+    structure:
+      status: success
+      data: object
+      timestamp: iso8601
+
+  error_response:
+    type: object
+    structure:
+      status: error
+      error_code: string
+      message: string
+      timestamp: iso8601
+
+error_codes:
+
+  database:
+    DB_ERROR: Database operation failed
+    DB_CONNECTION_FAILED: Unable to connect to Neo4j
+
+  graph:
+    GRAPH_INVALID_NODE_TYPE: Node type not allowed
+    GRAPH_NODE_NOT_FOUND: Node not found
+
+  ai:
+    AI_SERVICE_FAILURE: AI model failed to respond
+    AI_JSON_PARSE_ERROR: AI returned invalid JSON
+
+  agent:
+    AGENT_FAILURE: Agent execution failure
+
+prompt_templates:
+
+  system_prefix: |
+    You are part of an AI multi-agent architecture.
+    Follow instructions exactly.
+    Return only the format requested.
+
+  json_suffix: |
+    Return valid JSON only.
+
+agent_message_protocol:
+
+  message_structure:
+    sender: agent_name
+    receiver: agent_name
+    task_id: string
+    message_type: request | response | status
+    payload: object
+    timestamp: iso8601
+
+logging_schema:
+
+  fields:
+    timestamp: iso8601
+    level: INFO | WARNING | ERROR
+    module: string
+    event: string
+    message: string
